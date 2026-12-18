@@ -1,0 +1,27 @@
+BUILDPRO - ADMIN / STAFF ROLE SEPARATION (REVISED)
+
+Role permissions:
+1. Admin and Staff have separate dashboard welcome panels.
+2. Both Admin and Staff can access Demand Estimation and Purchase Planning.
+3. Staff can prepare purchase plans, submit purchase requests, and view their own requests.
+4. Admin can prepare purchase plans, view all Staff requests, and approve/reject pending requests.
+5. Admin cannot submit a Staff purchase request. The Flask POST /api/purchase-requests endpoint rejects Admin submissions with HTTP 403.
+6. Staff cannot access Admin-only material, supplier, order, inventory, budget or expense actions. These permissions are checked by Flask routes as well as the interface.
+7. Existing notification-related functions and notification blocks were not modified.
+
+Run:
+1. Open a terminal in this folder.
+2. Create/activate your virtual environment if needed.
+3. Install dependencies: python -m pip install -r requirements.txt
+4. Start the server: python app.py
+5. Open the local URL printed by Flask.
+
+Demo Admin:
+Email: admin@buildpro.com
+Password: Admin@123
+Change this demo password before deployment.
+
+New registrations are Staff accounts by design. Do not allow users to choose Admin during public registration.
+
+Note:
+This update makes Purchase Planning available to both roles while retaining the Admin restriction on Staff purchase-request submission. It does not implement every additional business enhancement from the client review (such as persistent material/supplier/order tables, project master management, goods-receipt records, and downloadable reports).

@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BuildPro - Construction Procurement</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+
+<div class="app-container" style="display:none">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            <i class="fa-solid fa-building"></i>
+            <span>BuildPro</span>
+        </div>
+
+        <p class="menu-heading">MAIN MENU</p>
+
+        <nav>
+            <a href="#" class="nav-link active" data-page="dashboard">
+                <i class="fa-solid fa-chart-pie"></i> Dashboard
+            </a>
+
+            <a href="#" class="nav-link" data-page="materials">
+                <i class="fa-solid fa-boxes-stacked"></i> Materials
+            </a>
+
+            <a href="#" class="nav-link" data-page="demand">
+                <i class="fa-solid fa-calculator"></i> Demand Estimation
+            </a>
+
+            <a href="#" class="nav-link" data-page="purchase">
+                <i class="fa-solid fa-cart-shopping"></i> Purchase Planning
+            </a>
+
+            <a href="#" class="nav-link" data-page="suppliers">
+                <i class="fa-solid fa-users"></i> Suppliers
+            </a>
+
+            <a href="#" class="nav-link" data-page="orders">
+                <i class="fa-solid fa-truck"></i> Order Tracking
+            </a>
+
+            <a href="#" class="nav-link" data-page="inventory">
+                <i class="fa-solid fa-clipboard-check"></i> Inventory
+            </a>
+            <a href="#" class="nav-link" data-page="budget">
+                <i class="fa-solid fa-wallet"></i> Budget & Expenses
+            </a>
+            <a href="#" class="nav-link" data-page="ratings">
+                <i class="fa-solid fa-star"></i> Supplier Ratings
+            </a>
+            <a href="#" class="nav-link" data-page="approvals">
+                <i class="fa-solid fa-file-circle-check"></i> Purchase Requests
+            </a>
+            <a href="#" class="nav-link" data-page="notifications">
+                <i class="fa-solid fa-bell"></i> Notifications
+                <span id="notification-count" class="notification-count" hidden>0</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <p>Construction Management System</p>
+            <small>Version 1.0</small>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+            <div>
+                <h2 id="page-title">Dashboard</h2>
+                <p>Construction Material Procurement System</p>
+            </div>
+
+            <div class="profile">
+                <i class="fa-solid fa-circle-user"></i>
+                <div>
+                    <strong>Admin</strong>
+                    <small id="profile-role">Administrator</small>
+                </div>
+                <button class="secondary-btn" onclick="logout()">Logout</button>
+            </div>
+        </header>
+
+
+        <!-- DASHBOARD -->
+        <section class="page active" id="dashboard">
+
+            <!-- ADMIN DASHBOARD: shown only when an Admin is logged in -->
+            <div data-admin-only>
+                <div class="welcome">
+                    <div>
+                        <h2>Administrator Dashboard</h2>
+                        <p>Oversee materials, suppliers, purchase approvals, orders and inventory.</p>
+                    </div>
+                    <i class="fa-solid fa-user-shield"></i>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon blue">
+                            <i class="fa-solid fa-boxes-stacked"></i>
+                        </div>
+                        <p>Total Materials</p>
+                        <h2 id="total-materials">0</h2>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon green">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+                        <p>Total Suppliers</p>
+                        <h2 id="total-suppliers">0</h2>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon orange">
+                            <i class="fa-solid fa-truck"></i>
+                        </div>
+                        <p>Total Orders</p>
+                        <h2 id="total-orders">0</h2>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon red">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                        <p>Low Stock Items</p>
+                        <h2 id="low-stock">0</h2>
+                    </div>
+                </div>
+
+                <div class="content-card">
+                    <div class="section-heading">
+                        <h3>Recent Purchase Orders</h3>
+                        <button class="secondary-btn" onclick="showPage('orders')">
+                            View All
+                        </button>
+                    </div>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Material</th>
+                                    <th>Supplier</th>
+                                    <th>Quantity</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashboard-orders"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="content-card">
+                    <h3>Low Stock Alerts</h3>
+                    <div id="stock-alerts"></div>
+                </div>
+            </div>
+
+            <!-- STAFF DASHBOARD: shown only when a Staff member is logged in -->
+            <div data-staff-only>
+                <div class="welcome">
+                    <div>
+                        <h2>Staff Dashboard</h2>
+                        <p>Manage material requirements, prepare purchase plans and track your purchase requests.</p>
+                    </div>
+                    <i class="fa-solid fa-user"></i>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon blue">
+                            <i class="fa-solid fa-calculator"></i>
+                        </div>
+                        <p>Demand Estimation</p>
+                        <button class="secondary-btn" onclick="showPage('demand')">Estimate Demand</button>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon green">
+                            <i class="fa-solid fa-cart-shopping"></i>
+                        </div>
+                        <p>Purchase Planning</p>
+                        <button class="secondary-btn" onclick="showPage('purchase')">Open Purchase Plan</button>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon orange">
+                            <i class="fa-solid fa-file-circle-check"></i>
+                        </div>
+                        <p>Purchase Requests</p>
+                        <button class="secondary-btn" onclick="showPage('approvals')">My Requests</button>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon red">
+                            <i class="fa-solid fa-bell"></i>
+                        </div>
+                        <p>Notifications</p>
+                        <button class="secondary-btn" onclick="showPage('notifications')">View Notifications</button>
+                    </div>
+                </div>
+
+                <div class="content-card">
+                    <h3>Quick Guide</h3>
+                    <p>1. Use Demand Estimation to calculate the material quantity required for your project.</p>
+                    <p>2. Open Purchase Planning to review the required purchase quantity and estimated cost.</p>
+                    <p>3. Submit a purchase request for Admin approval and check its status under Purchase Requests.</p>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- MATERIAL MANAGEMENT -->
+        <section class="page" id="materials">
+
+            <div class="section-heading">
+                <div>
+                    <p>Manage construction material details and stock.</p>
+                </div>
+
+                <button class="primary-btn" data-admin-only onclick="addMaterial()">
+                    <i class="fa-solid fa-plus"></i> Add Material
+                </button>
+            </div>
+
+            <div class="content-card">
+
+                <input type="text" id="material-search"
+                placeholder="Search materials..."
+                oninput="renderMaterials()">
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Material Name</th>
+                                <th>Category</th>
+                                <th>Unit</th>
+                                <th>Available Stock</th>
+                                <th>Minimum Stock</th>
+                                <th>Price / Unit</th>
+                            </tr>
+                        </thead>
+                        <tbody id="materials-table"></tbody>
+                    </table>
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- DEMAND ESTIMATION -->
+        <section class="page" id="demand">
+
+            <div class="section-heading">
+                <div>
+                    <p>Estimate the required quantity of construction materials.</p>
+                </div>
+            </div>
+
+            <div class="content-card form-card">
+
+                <h3>Construction Requirement Details</h3>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label>Project Name</label>
+                        <input type="text" id="project-name"
+                        placeholder="Enter project name">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Material</label>
+                        <select id="demand-material"></select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Required Quantity</label>
+                        <input type="number" id="required-quantity"
+                        placeholder="Enter quantity" min="0.01" step="any">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Unit</label>
+                        <input type="text" id="demand-unit" readonly>
+                    </div>
+
+                </div>
+
+                <button class="primary-btn" onclick="calculateDemand()">
+                    Calculate Material Demand
+                </button>
+
+                <div id="demand-result" class="result-box"></div>
+
+            </div>
+
+        </section>
+
+
+        <!-- PURCHASE PLANNING -->
+        <section class="page" id="purchase">
+
+            <div class="section-heading">
+                <div>
+                    <p>Identify material shortages and calculate purchase requirements.</p>
+                </div>
+
+                <button class="primary-btn" onclick="generatePurchasePlan()">
+                    <i class="fa-solid fa-calculator"></i> Generate Plan
+                </button>
+            </div>
+
+            <div class="content-card">
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Material</th>
+                                <th>Required Quantity</th>
+                                <th>Available Stock</th>
+                                <th>Purchase Quantity</th>
+                                <th>Estimated Cost</th>
+                            </tr>
+                        </thead>
+                        <tbody id="purchase-table"></tbody>
+                    </table>
+                </div>
+
+                <h3 id="purchase-total" class="purchase-total"></h3>
+            </div>
+
+        </section>
+
+
+        <!-- SUPPLIER MANAGEMENT -->
+        <section class="page" id="suppliers">
+
+            <div class="section-heading">
+                <div>
+
+                    <p>Manage supplier information and compare quotations.</p>
+                </div>
+
+                <button class="primary-btn" data-admin-only onclick="addSupplier()">
+                    <i class="fa-solid fa-plus"></i> Add Supplier
+                </button>
+            </div>
+
+            <div class="content-card">
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Supplier ID</th>
+                                <th>Supplier Name</th>
+                                <th>Phone</th>
+                                <th>Material</th>
+                                <th>Price / Unit</th>
+                                <th>Delivery (Days)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="suppliers-table"></tbody>
+                    </table>
+                </div>
+
+            </div>
+
+            <div class="content-card">
+                <h3>Supplier Comparison</h3>
+
+                <div class="form-group">
+                    <label>Select Material</label>
+                    <select id="compare-material"></select>
+                </div>
+
+                <button class="primary-btn" onclick="compareSuppliers()">
+                    Compare Suppliers
+                </button>
+
+                <div id="comparison-result"></div>
+            </div>
+
+        </section>
+
+
+        <!-- ORDER TRACKING -->
+        <section class="page" id="orders">
+
+            <div class="section-heading">
+                <div>
+                    <p>Monitor the status of material purchase orders.</p>
+                </div>
+
+                <button class="primary-btn" data-admin-only onclick="addOrder()">
+                    <i class="fa-solid fa-plus"></i> Create Order
+                </button>
+            </div>
+
+            <div class="content-card">
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Material</th>
+                                <th>Supplier</th>
+                                <th>Quantity</th>
+                                <th>Order Date</th>
+                                <th>Status</th>
+                                <th>Update</th>
+                            </tr>
+                        </thead>
+                        <tbody id="orders-table"></tbody>
+                    </table>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- INVENTORY RECONCILIATION -->
+        <section class="page" id="inventory">
+
+            <div class="section-heading">
+                <div>
+
+                    <p>Compare system stock with physically available stock.</p>
+                </div>
+            </div>
+
+            <div class="content-card">
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Material</th>
+                                <th>Recorded Stock</th>
+                                <th>Physical Stock</th>
+                                <th>Difference</th>
+                                <th>Reconciliation</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventory-table"></tbody>
+                    </table>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- BUDGET AND EXPENSES -->
+        <section class="page" id="budget">
+            <div class="section-heading"><div><p>Set project budgets and monitor spending.</p></div></div>
+            <div class="content-card form-card" data-admin-only>
+                <h3>Set Project Budget</h3>
+                <div class="form-grid">
+                    <div class="form-group"><label>Project Name</label><input id="budget-project" placeholder="Enter project name"></div>
+                    <div class="form-group"><label>Budget Amount (₹)</label><input id="budget-amount" type="number" min="1" placeholder="Enter budget"></div>
+                </div>
+                <button class="primary-btn" onclick="saveBudget()">Save Budget</button>
+            </div>
+            <div class="content-card form-card" data-admin-only>
+                <h3>Record an Expense</h3>
+                <div class="form-grid">
+                    <div class="form-group"><label>Project</label><input id="expense-project" placeholder="Project name"></div>
+                    <div class="form-group"><label>Description</label><input id="expense-description" placeholder="e.g. Cement purchase"></div>
+                    <div class="form-group"><label>Amount (₹)</label><input id="expense-amount" type="number" min="1" placeholder="Enter amount"></div>
+                    <div class="form-group"><label>Date</label><input id="expense-date" type="date"></div>
+                </div>
+                <button class="primary-btn" onclick="addExpense()">Add Expense</button>
+            </div>
+            <div class="content-card"><h3>Project Budget Summary</h3><div class="table-container"><table><thead><tr><th>Project</th><th>Budget</th><th>Spent</th><th>Remaining</th></tr></thead><tbody id="budget-table"></tbody></table></div></div>
+            <div class="content-card"><h3>Recent Expenses</h3><div class="table-container"><table><thead><tr><th>Project</th><th>Description</th><th>Amount</th><th>Date</th><th>Recorded By</th></tr></thead><tbody id="expenses-table"></tbody></table></div></div>
+        </section>
+
+        <!-- SUPPLIER RATINGS -->
+        <section class="page" id="ratings">
+            <div class="section-heading"><div><p>Rate suppliers based on quality, delivery and service.</p></div></div>
+            <div class="content-card form-card"><h3>Submit Supplier Rating</h3><div class="form-grid">
+                <div class="form-group"><label>Supplier</label><select id="rating-supplier"></select></div>
+                <div class="form-group"><label>Rating (1 to 5)</label><select id="rating-value"><option value="5">5 - Excellent</option><option value="4">4 - Very Good</option><option value="3">3 - Good</option><option value="2">2 - Fair</option><option value="1">1 - Poor</option></select></div>
+                <div class="form-group full-width"><label>Feedback</label><input id="rating-review" placeholder="Write a short review"></div>
+            </div><button class="primary-btn" onclick="submitSupplierRating()">Submit Rating</button></div>
+            <div class="content-card"><h3>Supplier Ratings</h3><div class="table-container"><table><thead><tr><th>Supplier</th><th>Average Rating</th><th>Total Reviews</th></tr></thead><tbody id="ratings-table"></tbody></table></div></div>
+            <div class="content-card"><h3>Recent Reviews</h3><div class="table-container"><table><thead><tr><th>Supplier</th><th>Rating</th><th>Review</th><th>By</th></tr></thead><tbody id="reviews-table"></tbody></table></div></div>
+        </section>
+
+        <!-- PURCHASE APPROVALS -->
+        <section class="page" id="approvals">
+            <div class="section-heading"><div><p>Staff submit requests; administrators approve or reject them.</p></div></div>
+            <div class="content-card form-card" data-staff-only><h3>Request Materials</h3><p>Submit the materials required for your construction project. An administrator will review your request.</p><div class="form-grid">
+                <div class="form-group"><label>Project</label><input id="request-project" placeholder="Project name"></div>
+                <div class="form-group"><label>Material</label><select id="request-material"></select></div>
+                <div class="form-group"><label>Supplier</label><select id="request-supplier"></select></div>
+                <div class="form-group"><label>Quantity</label><input id="request-quantity" type="number" min="1" placeholder="Quantity"></div>
+            </div><button class="primary-btn" onclick="submitPurchaseRequest()">Submit for Approval</button></div>
+            <div class="content-card" data-admin-only><h3>All Staff Purchase Requests – Review & Approve</h3><p>Review pending requests submitted by staff members. Administrators cannot submit purchase requests from this page.</p><div class="table-container"><table><thead><tr><th>ID</th><th>Project</th><th>Material</th><th>Supplier</th><th>Quantity</th><th>Estimated Cost</th><th>Requested By</th><th>Status / Action</th></tr></thead><tbody id="requests-table-admin"></tbody></table></div></div>
+            <div class="content-card" data-staff-only><h3>My Purchase Requests</h3><div class="table-container"><table><thead><tr><th>ID</th><th>Project</th><th>Material</th><th>Supplier</th><th>Quantity</th><th>Estimated Cost</th><th>Requested By</th><th>Status / Action</th></tr></thead><tbody id="requests-table"></tbody></table></div></div>
+        </section>
+
+
+        <!-- NOTIFICATIONS -->
+        <section class="page" id="notifications">
+            <div class="section-heading">
+                <div>
+            
+                    <p>Purchase request decisions, low-stock alerts and order updates.</p>
+                </div>
+                <button class="secondary-btn" onclick="renderNotifications()">Refresh</button>
+            </div>
+            <div class="content-card">
+                <div id="notifications-list">
+                    <p>Loading notifications...</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+</div>
+
+<!-- LOGIN / REGISTRATION -->
+<div id="auth-screen" class="auth-screen">
+  <div class="auth-card">
+    <div class="auth-brand"><i class="fa-solid fa-building"></i><h1>BuildPro</h1><p>Construction Procurement Management</p></div>
+    <div id="login-panel">
+      <h2>Welcome Back</h2><p>Log in to continue to your dashboard.</p>
+      <form onsubmit="login(event)"><label>Email</label><input id="login-email" type="email" required placeholder="Enter your email"><label>Password</label><input id="login-password" type="password" required placeholder="Enter your password"><button class="primary-btn auth-submit" type="submit">Login</button></form>
+      <p class="auth-switch">New to BuildPro? <a href="#" onclick="showRegister();return false;">Create an account</a></p>
+      <small class="demo-login">Demo Admin: admin@buildpro.com / Admin@123</small>
+    </div>
+    <div id="register-panel" hidden>
+      <h2>Create Account</h2><p>New accounts are created with Staff access.</p>
+      <form onsubmit="register(event)"><label>Full Name</label><input id="register-name" required placeholder="Enter your name"><label>Email</label><input id="register-email" type="email" required placeholder="Enter your email"><label>Password (minimum 8 characters)</label><input id="register-password" type="password" minlength="8" required placeholder="Create password"><button class="primary-btn auth-submit" type="submit">Register</button></form>
+      <p class="auth-switch">Already registered? <a href="#" onclick="showLogin();return false;">Login</a></p>
+    </div>
+    <p id="auth-message" class="auth-message"></p>
+  </div>
+</div>
+
+<script src="js/script.js"></script>
+<script src="js/features.js"></script>
+
+</body>
+</html>
